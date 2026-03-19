@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model BambooEmployee {
+  id            String   @id @map("id")
+  display_name  String?  @map("display_name")
+  first_name    String?  @map("first_name")
+  last_name     String?  @map("last_name")
+  preferred_name String? @map("preferred_name")
+  job_title    String?  @map("job_title")
+  mobile_phone  String?  @map("mobile_phone")
+  work_email    String?  @unique @map("work_email")
+  department    String?  @map("department")
+  location      String?  @map("location")
+  division      String?  @map("division")
+  supervisor    String?  @map("supervisor")
+  is_active     Boolean  @default(true) @map("is_active")
+  ninja_devices NinjaDevice[]
+
+  @@map("bamboo_employees")
+}
+
+model NinjaDevice {
+  ninja_id                 BigInt   @id @map("ninja_id")
+  uid                      String   @unique @map("uid")
+  organization_id          Int?     @map("organization_id")
+  location_id              Int?     @map("location_id")
+  node_class               String?  @map("node_class")
+  node_role_id             Int?     @map("node_role_id")
+  role_policy_id           Int?     @map("role_policy_id")
+  approval_status          String?  @map("approval_status")
+  offline                  Boolean? @map("offline")
+  display_name             String?  @map("display_name")
+  system_name              String?  @map("system_name")
+  dns_name                 String?  @map("dns_name")
+  created                  DateTime? @map("created")
+  last_contact             DateTime? @map("last_contact")
+  last_update              DateTime? @map("last_update")
+  os_manufacturer          String?  @map("os_manufacturer")
+  os_name                  String?  @map("os_name")
+  system_manufacturer      String?  @map("system_manufacturer")
+  system_model             String?  @map("system_model")
+  serial_number            String?  @map("serial_number")
+  bamboo_employee_id       String?  @map("bamboo_employee_id")
+  security_tools_installed String?  @map("security_tools_installed")
+  overassignment_justified Boolean  @default(false) @map("overassignment_justified")
+  
+  employee                 BambooEmployee? @relation(fields: [bamboo_employee_id], references: [id])
+  provider_links           ProviderNinjaDevice[]
+
+  @@map("ninja_devices")
+}
+
+model ProviderDevice {
+  provider_id         Int      @id @default(autoincrement()) @map("provider_id")
+  provider            String?  @map("provider")
+  serial_number       String?  @map("serial_number")
+  system_name         String?  @map("system_name")
+  display_name        String?  @map("display_name")
+  os                  String?  @map("os")
+  os_manufacturer     String?  @map("os_manufacturer")
+  os_name             String?  @map("os_name")
+  system_manufacturer String?  @map("system_manufacturer")
+  system_model        String?  @map("system_model")
+  installed_apps      String?  @map("installed_apps")
+  location            String?  @map("location")
+  created             DateTime? @default(now()) @map("created")
+  ninja_links         ProviderNinjaDevice[]
+
+  @@map("provider_devices")
+}
+
+model ProviderNinjaDevice {
+  provider_id Int      @map("provider_id")
+  ninja_id    BigInt   @map("ninja_id")
+
+  provider    ProviderDevice @relation(fields: [provider_id], references: [provider_id])
+  ninja       NinjaDevice    @relation(fields: [ninja_id], references: [ninja_id])
+
+  @@id([provider_id, ninja_id])
+  @@map("provider_ninja_devices")
+}
